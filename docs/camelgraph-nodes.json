@@ -1,6 +1,6 @@
 {
- "version": "v0.51.2",
- "count": 589,
+ "version": "v0.52.0",
+ "count": 600,
  "categories": [
   {
    "name": "Annotation",
@@ -32,7 +32,7 @@
   },
   {
    "name": "Geometry",
-   "count": 42
+   "count": 52
   },
   {
    "name": "IFC",
@@ -116,7 +116,7 @@
   },
   {
    "name": "Navisworks.ModelItem",
-   "count": 15
+   "count": 16
   },
   {
    "name": "Navisworks.Properties",
@@ -4519,6 +4519,364 @@
      "name": "boundingBox",
      "type": "BoundingBox",
      "description": "The bounding box."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "volume",
+     "type": "number",
+     "description": "The volume, in cubic model units."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.Center",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.Center@CamelGraph.Nodes.CamelGraphOrientedBox",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "The centre point of an oriented box.",
+   "tags": [
+    "obb",
+    "centre",
+    "center",
+    "middle",
+    "oriented"
+   ],
+   "inputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "point",
+     "type": "Point",
+     "description": "The centre point."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.Contains",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.Contains@CamelGraph.Nodes.CamelGraphOrientedBox,CamelGraph.Nodes.CamelGraphPoint,double",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "True when a point lies inside an oriented box (on the surface counts as inside). Tighter than BoundingBox.Contains when the box is turned: a corner of the world-aligned box that is empty space no longer counts as inside. Wire a list of boxes for one answer per box.",
+   "tags": [
+    "obb",
+    "inside",
+    "contains",
+    "point",
+    "within",
+    "zone",
+    "oriented"
+   ],
+   "inputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box (e.g. a zone volume)."
+    },
+    {
+     "name": "point",
+     "type": "Point",
+     "description": "The point to test (e.g. an element's centre)."
+    },
+    {
+     "name": "tolerance",
+     "type": "number",
+     "description": "Extra room around the box in model units (0 = exact).",
+     "default": "0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "contains",
+     "type": "boolean",
+     "description": "True when the point is inside; the surface counts as inside."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.ContainsBox",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.ContainsBox@CamelGraph.Nodes.CamelGraphOrientedBox,CamelGraph.Nodes.CamelGraphOrientedBox,double",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "True when an oriented box fits entirely inside another (all eight corners of the inner box are inside the outer one).",
+   "tags": [
+    "obb",
+    "inside",
+    "contains",
+    "fits",
+    "within",
+    "oriented"
+   ],
+   "inputs": [
+    {
+     "name": "outer",
+     "type": "OrientedBox",
+     "description": "The box that should hold the other."
+    },
+    {
+     "name": "inner",
+     "type": "OrientedBox",
+     "description": "The box that should fit inside."
+    },
+    {
+     "name": "tolerance",
+     "type": "number",
+     "description": "Extra room around the outer box in model units (0 = exact).",
+     "default": "0"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "contains",
+     "type": "boolean",
+     "description": "True when all eight corners of the inner box are inside the outer one."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.Corners",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.Corners@CamelGraph.Nodes.CamelGraphOrientedBox",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "The 8 corner points of an oriented box. Index 0 is the all-minus corner and 7 the all-plus corner; bit 0 picks the + side of the first axis, bit 1 of the second, bit 2 of the third.",
+   "tags": [
+    "obb",
+    "corners",
+    "vertices",
+    "points",
+    "oriented"
+   ],
+   "inputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "corners",
+     "type": "Point[]",
+     "description": "The corners; index bit 0 is the + side of the first axis, bit 1 the second, bit 2 the third."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.FromBoundingBox",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.FromBoundingBox@CamelGraph.Nodes.CamelGraphBoundingBox",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "Turns a world-aligned bounding box into an oriented box, so the two kinds can be used together.",
+   "tags": [
+    "obb",
+    "convert",
+    "aabb",
+    "oriented",
+    "bounding"
+   ],
+   "inputs": [
+    {
+     "name": "boundingBox",
+     "type": "BoundingBox",
+     "description": "The bounding box."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The same box as an oriented box."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.FromPoints",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.FromPoints@System.Collections.Generic.IList<CamelGraph.Nodes.CamelGraphPoint>,string",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "Fits a small oriented (rotated) box around a list of points. upright (default) keeps the box standing on the vertical axis and finds the exact smallest plan rectangle; full may also tilt, for a pipe or tank lying at an angle.",
+   "tags": [
+    "obb",
+    "oriented",
+    "rotated",
+    "minimum",
+    "box",
+    "fit",
+    "bounds",
+    "tight"
+   ],
+   "inputs": [
+    {
+     "name": "points",
+     "type": "Point[]",
+     "description": "The points (at least one)."
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "description": "\"upright\" keeps the box standing and turns it about the vertical axis only; \"full\" may also tilt it.",
+     "default": "\"upright\""
+    }
+   ],
+   "outputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.Intersects",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.Intersects@CamelGraph.Nodes.CamelGraphOrientedBox,CamelGraph.Nodes.CamelGraphOrientedBox",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "True when two oriented boxes share any space (touching counts). An exact test, so turned boxes that only look close in plan do not count.",
+   "tags": [
+    "obb",
+    "intersects",
+    "overlap",
+    "collide",
+    "touch",
+    "oriented"
+   ],
+   "inputs": [
+    {
+     "name": "a",
+     "type": "OrientedBox",
+     "description": "The first box."
+    },
+    {
+     "name": "b",
+     "type": "OrientedBox",
+     "description": "The second box."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "intersects",
+     "type": "boolean",
+     "description": "True when they overlap or touch (exact test)."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.Size",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.Size@CamelGraph.Nodes.CamelGraphOrientedBox",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "The size of an oriented box along its own axes (length = longest plan side, width, height) and the direction of each axis. In upright mode the third axis is straight up.",
+   "tags": [
+    "obb",
+    "size",
+    "dimensions",
+    "length",
+    "width",
+    "height",
+    "axes",
+    "oriented"
+   ],
+   "inputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "type": "number",
+     "description": ""
+    },
+    {
+     "name": "width",
+     "type": "number",
+     "description": ""
+    },
+    {
+     "name": "height",
+     "type": "number",
+     "description": ""
+    },
+    {
+     "name": "axisU",
+     "type": "Point",
+     "description": ""
+    },
+    {
+     "name": "axisV",
+     "type": "Point",
+     "description": ""
+    },
+    {
+     "name": "axisW",
+     "type": "Point",
+     "description": ""
+    }
+   ],
+   "returns": "Length, width and height (along the first, second and third axis) and the three axis directions."
+  },
+  {
+   "name": "OrientedBox.ToBoundingBox",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.ToBoundingBox@CamelGraph.Nodes.CamelGraphOrientedBox",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "The smallest world-aligned bounding box that holds an oriented box.",
+   "tags": [
+    "obb",
+    "aabb",
+    "convert",
+    "bounding",
+    "oriented"
+   ],
+   "inputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "boundingBox",
+     "type": "BoundingBox",
+     "description": "The smallest world-aligned box that holds it."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "OrientedBox.Volume",
+   "id": "CamelGraph.Nodes.OrientedBoxNodes.Volume@CamelGraph.Nodes.CamelGraphOrientedBox",
+   "assembly": "CamelGraph.Nodes",
+   "category": "Geometry",
+   "description": "The volume of an oriented box (cubic model units). Compare it with BoundingBox.Volume to see how much tighter it is.",
+   "tags": [
+    "obb",
+    "volume",
+    "cubic",
+    "oriented",
+    "tight"
+   ],
+   "inputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box."
     }
    ],
    "outputs": [
@@ -16537,6 +16895,51 @@
      "name": "modelName",
      "type": "string",
      "description": "The root ancestor's display name, e.g. \"Structure.nwc\"."
+    }
+   ],
+   "returns": ""
+  },
+  {
+   "name": "ModelItem.OrientedBoundingBox",
+   "id": "CamelGraph.Navisworks.OrientedBoxItemNodes.OrientedBoundingBox@Autodesk.Navisworks.Api.ModelItem,string,bool",
+   "assembly": "CamelGraph.Navisworks",
+   "category": "Navisworks.ModelItem",
+   "description": "A tight oriented (rotated) box around the real geometry of a model item and everything below it — what Navisworks cannot give you, as its own bounding box always stays on the world axes. upright (default) keeps the box standing and finds the exact smallest plan rectangle, right for equipment, rooms and zone volumes; full may also tilt, for a pipe lying at an angle. Wire a LIST in and lacing gives one box per item. Falls back to the normal bounding box, with a warning, when the geometry cannot be read.",
+   "tags": [
+    "obb",
+    "oriented",
+    "rotated",
+    "minimum",
+    "boundingbox",
+    "tight",
+    "bounds",
+    "zone",
+    "volume"
+   ],
+   "inputs": [
+    {
+     "name": "item",
+     "type": "ModelItem",
+     "description": "The model item (a zone volume, an equipment, ...)."
+    },
+    {
+     "name": "mode",
+     "type": "string",
+     "description": "\"upright\" keeps the box standing and turns it about the vertical axis only; \"full\" may also tilt it.",
+     "default": "\"upright\""
+    },
+    {
+     "name": "ignoreHidden",
+     "type": "boolean",
+     "description": "True to leave hidden geometry out.",
+     "default": "false"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "box",
+     "type": "OrientedBox",
+     "description": "The oriented box, in document units."
     }
    ],
    "returns": ""

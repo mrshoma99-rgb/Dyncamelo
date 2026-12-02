@@ -129,7 +129,7 @@ public static class PortKinds
         Add(PortFamily.DateTime, "DateTime", "TimeSpan", "DateTimeOffset", "TimelinerTask", "TimelinerTaskCollection", "TimelinerTaskType");
         Add(PortFamily.Colour, "Color", "Colour", "Brush", "SolidColorBrush");
         Add(PortFamily.Geometry, "Point", "Point2D", "Point3D", "Vector", "Vector3D", "Vector3", "BoundingBox", "BoundingBox3D",
-            "Box", "Transform3D", "Rotation3D", "Matrix3D", "Line", "Plane");
+            "Box", "OrientedBox", "Transform3D", "Rotation3D", "Matrix3D", "Line", "Plane");
         Add(PortFamily.Item, "ModelItem", "Model", "Units");
         Add(PortFamily.Selection, "ModelItemCollection", "SelectionSet", "SelectionSource", "Search", "Selection");
         Add(PortFamily.Viewpoint, "Viewpoint", "SavedViewpoint", "SavedItem", "FolderItem", "GroupItem", "Camera", "SavedViewpointAnimation", "SavedViewpointAnimationCut");

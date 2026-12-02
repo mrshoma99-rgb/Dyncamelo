@@ -1,12 +1,15 @@
-# CamelGraph v0.51.2: Markup nodes check that the markup was kept (personal-use edition with installer)
+# CamelGraph v0.52.0: oriented boxes for zone and equipment checks (personal-use edition with installer)
 
 > **Personal use only.** This download (GitHub, bimcamel.com) is the free *Personal use* edition under the PolyForm Noncommercial License 1.0.0: learning, hobby projects, research, and charities, schools, universities, public research bodies and government institutions. **For professional use** (work at a company, a consultancy or design office, a paid project or product) a copy for the **Autodesk App Store** is **coming soon**; it will come with a commercial licence from BIMCamel. It is the same program in both editions.
 
-## What is new since 0.51.1
 
-* **The Markup nodes no longer lose a markup silently.** `Markup.AddShape` and `Markup.AddText` could leave no circle or text on some viewpoints made by a graph, with no error. They now check that Navisworks kept the markup, redo it on a copy when it did not, and add a warning naming the viewpoint when it still shows nothing. The markup nodes are still experimental and their coordinate scale has not been checked in Navisworks.
+## What is new since 0.51.2
 
-Nothing in this release was tried inside Navisworks; `docs/QA_CHECKLIST.md` lists what to try.
+* **`ModelItem.OrientedBoundingBox`** fits a tight, rotated box around the real geometry of an item and everything below it. Navisworks only has boxes that stay on the world axes, which are far too big for a turned zone volume or a pipe at an angle. `upright` (default) keeps the box standing and finds the exact smallest plan rectangle; `full` may also tilt.
+* **Ten `OrientedBox.*` nodes:** `FromPoints`, `FromBoundingBox`, `Center`, `Size`, `Volume`, `Corners`, `ToBoundingBox`, `Contains` (is a point inside the box), `ContainsBox` and `Intersects`. A common use: take the centre of an element and ask `OrientedBox.Contains` whether it is inside a zone volume.
+
+The geometry is read through the Navisworks COM interface and has not been tried inside Navisworks. Nothing in this release was tried inside Navisworks; `docs/QA_CHECKLIST.md` lists what to try.
+
 
 Questions and problems: support@bimcamel.com, or the issue form on GitHub. The full list is in `CHANGELOG.md`.
 
