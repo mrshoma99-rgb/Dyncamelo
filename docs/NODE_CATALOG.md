@@ -2,7 +2,7 @@
 
 > Generated from the source by `tools/generate_node_catalog.py` — do not edit by hand. Regenerate with `python3 tools/generate_node_catalog.py` after adding, renaming or retiring a node; CI fails when this file or `camelgraph-nodes.json` is out of date.
 
-**589 nodes in 46 categories.** A `?` after an input marks it as optional. Retired nodes (still loadable in old graphs) are listed at the end.
+**600 nodes in 46 categories.** A `?` after an input marks it as optional. Retired nodes (still loadable in old graphs) are listed at the end.
 
 | Category | Nodes |
 |---|---|
@@ -13,7 +13,7 @@
 | [Dictionary](#dictionary) | 17 |
 | [Display](#display) | 4 |
 | [File](#file) | 37 |
-| [Geometry](#geometry) | 42 |
+| [Geometry](#geometry) | 52 |
 | [IFC](#ifc) | 4 |
 | [Input](#input) | 11 |
 | [List](#list) | 50 |
@@ -34,7 +34,7 @@
 | [Navisworks.Grids](#navisworksgrids) | 3 |
 | [Navisworks.Markup](#navisworksmarkup) | 6 |
 | [Navisworks.Model](#navisworksmodel) | 5 |
-| [Navisworks.ModelItem](#navisworksmodelitem) | 15 |
+| [Navisworks.ModelItem](#navisworksmodelitem) | 16 |
 | [Navisworks.Properties](#navisworksproperties) | 13 |
 | [Navisworks.Search](#navisworkssearch) | 2 |
 | [Navisworks.Selection](#navisworksselection) | 9 |
@@ -207,6 +207,16 @@
 | `BoundingBox.Translate` | boundingBox, offset | boundingBox | Moves a bounding box by an offset vector, keeping its size |
 | `BoundingBox.Union` | geometry | boundingBox | ONE bounding box fitting every box and/or point wired in |
 | `BoundingBox.Volume` | boundingBox | volume | The volume of a bounding box (cubic model units) |
+| `OrientedBox.Center` | box | point | The centre point of an oriented box |
+| `OrientedBox.Contains` | box, point, tolerance? | contains | True when a point lies inside an oriented box (on the surface counts as inside) |
+| `OrientedBox.ContainsBox` | outer, inner, tolerance? | contains | True when an oriented box fits entirely inside another (all eight corners of the inner box are inside the outer one) |
+| `OrientedBox.Corners` | box | corners | The 8 corner points of an oriented box |
+| `OrientedBox.FromBoundingBox` | boundingBox | box | Turns a world-aligned bounding box into an oriented box, so the two kinds can be used together |
+| `OrientedBox.FromPoints` | points, mode? | box | Fits a small oriented (rotated) box around a list of points |
+| `OrientedBox.Intersects` | a, b | intersects | True when two oriented boxes share any space (touching counts) |
+| `OrientedBox.Size` | box | length, width, height, axisU, axisV, axisW | The size of an oriented box along its own axes (length = longest plan side, width, height) and the direction of each axis |
+| `OrientedBox.ToBoundingBox` | box | boundingBox | The smallest world-aligned bounding box that holds an oriented box |
+| `OrientedBox.Volume` | box | volume | The volume of an oriented box (cubic model units) |
 | `Point.ByCoordinates` | x?, y?, z? | point | Creates a 3D point from X, Y and Z coordinates |
 | `Point.Centroid` | points | point | The centroid (average position) of a list of points |
 | `Point.Components` | point | x, y, z | Splits a point into its X, Y and Z coordinates |
@@ -605,6 +615,7 @@
 | `ModelItem.IfcGuid` | item | ifcGuid | The 22-character IFC GlobalId of an item: the value of its GlobalId / IfcGUID / IFC GUID / Guid property when it has one (as the Navisworks IFC import creates it), other… |
 | `ModelItem.Info` | item | name, className, classDisplayName, guid, hasGeometry, isHidden | Everything quick to know about a model item in one node: its display name (the class name when it has none), class name and localized class name (layer/group/geometry de… |
 | `ModelItem.ModelName` | item | modelName | The name of the model/file an item comes from (the root of its selection tree, e.g |
+| `ModelItem.OrientedBoundingBox` | item, mode?, ignoreHidden? | box | A tight oriented (rotated) box around the real geometry of a model item and everything below it |
 | `ModelItem.Parent` | item | parent | The parent of a model item (null for a model root) |
 | `ModelItem.Path` | item, separator? | path | The selection-tree path of an item as one text, from its model file down to the item ("Structure.nwc > Level 1 > Walls > Basic Wall") |
 | `ModelItem.ReferencePoints` | item | bboxCenter, bboxMin, localOrigin | Candidate base/reference points of an item, in world document units |

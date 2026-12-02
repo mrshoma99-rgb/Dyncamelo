@@ -201,6 +201,7 @@ CAMELGRAPH_TYPES = {
     "CamelGraphVector": "Vector",
     "CamelGraphColor": "Color",
     "CamelGraphBoundingBox": "BoundingBox",
+    "CamelGraphOrientedBox": "OrientedBox",
 }
 
 

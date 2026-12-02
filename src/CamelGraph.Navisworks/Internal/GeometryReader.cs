@@ -69,7 +69,33 @@ internal static class GeometryReader
         return read;
     }
 
-    private static void ReadItem(ModelItem item, TriangleCollector callback)
+    /// <summary>
+    /// Every triangle corner of the geometry in the items, in world coordinates, as x, y, z triples. Empty when there is no geometry or
+    /// the COM bridge cannot read it (the caller falls back to the axis-aligned box).
+    /// </summary>
+    /// <param name="items">The model items to read (flatten to geometry leaves first).</param>
+    internal static List<double> ReadVertices(IEnumerable<ModelItem> items)
+    {
+        var collector = new VertexCollector();
+        if (items == null)
+        {
+            return collector.Points;
+        }
+
+        foreach (var item in items)
+        {
+            if (item == null || !item.HasGeometry)
+            {
+                continue;
+            }
+
+            ReadItem(item, collector);
+        }
+
+        return collector.Points;
+    }
+
+    private static void ReadItem(ModelItem item, WorldCollector callback)
     {
         ComApi.InwOaPath? path = null;
         ComApi.InwNodeFragsColl? fragments = null;
@@ -139,12 +165,11 @@ internal static class GeometryReader
     /// whose world-Z band overlaps the requested slice, and tracks the full Z
     /// range and count of all triangles seen. Lines/points are ignored.
     /// </summary>
-    private sealed class TriangleCollector : ComApi.InwSimplePrimitivesCB
+    private sealed class TriangleCollector : WorldCollector
     {
         private readonly double _zMin;
         private readonly double _zMax;
         private readonly BandRead _read;
-        private double[]? _matrix;
 
         internal TriangleCollector(double zMin, double zMax, BandRead read)
         {
@@ -153,12 +178,7 @@ internal static class GeometryReader
             _read = read;
         }
 
-        internal void SetMatrix(double[]? matrix)
-        {
-            _matrix = matrix;
-        }
-
-        public void Triangle(ComApi.InwSimpleVertex v1, ComApi.InwSimpleVertex v2, ComApi.InwSimpleVertex v3)
+        public override void Triangle(ComApi.InwSimpleVertex v1, ComApi.InwSimpleVertex v2, ComApi.InwSimpleVertex v3)
         {
             if (!ToWorld(v1, out var ax, out var ay, out var az) ||
                 !ToWorld(v2, out var bx, out var by, out var bz) ||
@@ -181,6 +201,50 @@ internal static class GeometryReader
 
             _read.Triangles.Add(new Tri2(ax, ay, bx, by, cx, cy));
         }
+    }
+
+    /// <summary>Keeps every triangle corner (world coordinates), skipping exact repeats of the corner just before.</summary>
+    private sealed class VertexCollector : WorldCollector
+    {
+        internal List<double> Points { get; } = new List<double>();
+
+        public override void Triangle(ComApi.InwSimpleVertex v1, ComApi.InwSimpleVertex v2, ComApi.InwSimpleVertex v3)
+        {
+            Add(v1);
+            Add(v2);
+            Add(v3);
+        }
+
+        private void Add(ComApi.InwSimpleVertex vertex)
+        {
+            if (!ToWorld(vertex, out var x, out var y, out var z))
+            {
+                return;
+            }
+
+            var n = Points.Count;
+            if (n >= 3 && Points[n - 3] == x && Points[n - 2] == y && Points[n - 1] == z)
+            {
+                return;
+            }
+
+            Points.Add(x);
+            Points.Add(y);
+            Points.Add(z);
+        }
+    }
+
+    /// <summary>Shared plumbing of the primitive sinks: the current fragment's local-to-world matrix and the vertex transform.</summary>
+    private abstract class WorldCollector : ComApi.InwSimplePrimitivesCB
+    {
+        private double[]? _matrix;
+
+        internal void SetMatrix(double[]? matrix)
+        {
+            _matrix = matrix;
+        }
+
+        public abstract void Triangle(ComApi.InwSimpleVertex v1, ComApi.InwSimpleVertex v2, ComApi.InwSimpleVertex v3);
 
         public void Line(ComApi.InwSimpleVertex v1, ComApi.InwSimpleVertex v2)
         {
@@ -194,7 +258,7 @@ internal static class GeometryReader
         {
         }
 
-        private bool ToWorld(ComApi.InwSimpleVertex vertex, out double x, out double y, out double z)
+        protected bool ToWorld(ComApi.InwSimpleVertex vertex, out double x, out double y, out double z)
         {
             x = 0;
             y = 0;
